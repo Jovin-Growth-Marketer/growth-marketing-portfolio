@@ -11,7 +11,7 @@ This repository holds my portfolio website, four case studies, and a small demo 
 | [A HubSpot workflow that knows when to stop](case-studies/hubspot-workflow.md) | Email, HubSpot | 70 steps, 10 emails; new campaign, no results yet |
 | [Three-stage email nurture for ERP buyers](case-studies/email-nurture.md) | Email | About 2 leads a week from SAP campaigns |
 | [LinkedIn outreach that qualifies first](case-studies/linkedin-qualification.md) | LinkedIn | Pitch only after confirming ERP and timing |
-| [SEO, content and paid social](case-studies/seo-lead-generation.md) | Search, social | About 8 leads a week |
+| [SEO, content and paid social](case-studies/seo-lead-generation.md) | Search, social | About 10 leads a week |
 
 ## Run the demo
 
