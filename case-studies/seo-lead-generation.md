@@ -4,7 +4,7 @@
 
 ## IT services company, Feb 2022 to Feb 2024
 
-About 8 leads a week through SEO, Facebook Ads and content management.
+About 10 leads a week through SEO, Facebook Ads and content management.
 
 ## Study-abroad consultancy, Mar to Aug 2024
 
