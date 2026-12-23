@@ -29,23 +29,19 @@ To see the same rules in n8n, import [`n8n/lead-nurture-demo.json`](n8n/lead-nur
 ## How a lead moves
 
 ```mermaid
-flowchart LR
-  A[Awareness: Mail 1] -->|opened| C[Consideration: Mail 2]
-  C -->|opened| D[Decision: Mail 3]
-  A -->|not opened| A2[Mail 1.1, new subject]
-  A2 -->|opened| C
-  A2 -->|not opened| R[Rest 30 days]
-  C -->|not opened| C2[Mail 2.1, new subject]
-  C2 -->|opened| D
-  C2 -->|not opened| R
-  D -->|not opened| D2[Mail 3.1, new subject]
-  D2 -->|not opened| R
-  A & A2 & C & C2 & D & D2 -->|form filled in| L[Lead]
-  L -->|marketing accepts| MAL[MAL: marketing accepted]
-  MAL -->|details checked| MQL[MQL: marketing qualified]
-  MQL -->|sales accepts| SAL[SAL: sales accepted]
-  SAL -->|interested and good fit| SQL[SQL: sales qualified]
+flowchart TD
+  M[Mail for the current stage] --> Q{What happens?}
+  Q -->|opened| N[Next stage: awareness, consideration, decision]
+  Q -->|not opened| R[Same mail, new subject line]
+  R -->|still not opened| W[Rest 30 days]
+  Q -->|form filled in| L[Lead]
+  L -->|marketing accepts| MAL
+  MAL -->|details checked| MQL
+  MQL -->|sales accepts| SAL
+  SAL -->|interested and good fit| SQL
 ```
+
+MAL is a marketing accepted lead, MQL a marketing qualified lead, SAL a sales accepted lead and SQL a sales qualified lead.
 
 ## Contact
 
