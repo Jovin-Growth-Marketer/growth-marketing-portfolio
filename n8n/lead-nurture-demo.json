@@ -1,0 +1,182 @@
+{
+  "id": "leadNurtureDemo1",
+  "name": "Lead nurture demo (sample data)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { name: 'Sample A', events: ['open', 'open', 'form', 'marketing_accepts', 'details_ok', 'sales_accepts', 'interested_and_fit'] },\n  { name: 'Sample B', events: ['ignore', 'open', 'form', 'marketing_accepts', 'details_ok'] },\n  { name: 'Sample C', events: ['ignore', 'ignore'] },\n  { name: 'Sample D', events: ['open', 'ignore', 'open', 'open'] },\n].map((json) => ({ json }));"
+      },
+      "id": "2",
+      "name": "Sample contacts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lead-nurture rules as a small state machine. Demo only, sample data only.\nconst STAGES = ['awareness', 'consideration', 'decision'];\n\n// Lead -> MAL -> MQL -> SAL -> SQL\nconst HANDOVER = {\n  LEAD: { on: 'marketing_accepts', to: 'MAL' },\n  MAL: { on: 'details_ok', to: 'MQL' },\n  MQL: { on: 'sales_accepts', to: 'SAL' },\n  SAL: { on: 'interested_and_fit', to: 'SQL' },\n};\n\nconst newContact = (name) => ({ name, status: 'nurturing', stage: 0, attempt: 1 });\n\n// event: open, ignore, form, marketing_accepts, details_ok, sales_accepts, interested_and_fit\nfunction next(c, event) {\n  if (c.status === 'nurturing') {\n    if (event === 'form') return { ...c, status: 'LEAD' };\n    if (event === 'open') {\n      return c.stage < STAGES.length - 1\n        ? { ...c, stage: c.stage + 1, attempt: 1 }\n        : { ...c, status: 'engaged_no_form' };\n    }\n    if (event === 'ignore') {\n      return c.attempt === 1 ? { ...c, attempt: 2 } : { ...c, status: 'rest_30_days' };\n    }\n  }\n  const step = HANDOVER[c.status];\n  if (step && step.on === event) return { ...c, status: step.to };\n  return c; // an event that does not apply changes nothing\n}\n\nconst run = (name, events) => events.reduce(next, newContact(name));\n\nreturn $input.all().map(({ json }) => {\n  const c = run(json.name, json.events);\n  return { json: { contact: c.name, lastStage: STAGES[c.stage], status: c.status } };\n});"
+      },
+      "id": "3",
+      "name": "Apply nurture rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ['LEAD','MAL','MQL','SAL','SQL'].includes($json.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4",
+      "name": "Is it a lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "nextAction",
+              "value": "Send to the lead owner",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5",
+      "name": "Lead handover",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "nextAction",
+              "value": "Stay on the marketing list",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6",
+      "name": "Keep nurturing or rest",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Sample contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample contacts": {
+      "main": [
+        [
+          {
+            "node": "Apply nurture rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply nurture rules": {
+      "main": [
+        [
+          {
+            "node": "Is it a lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a lead?": {
+      "main": [
+        [
+          {
+            "node": "Lead handover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keep nurturing or rest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
