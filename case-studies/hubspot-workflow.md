@@ -15,6 +15,8 @@
 
 ## Shape of one block
 
+![Map of the first section: two emails, a 30 day wait, both resent, then a jump ahead or an exit](../hubspot-map.svg)
+
 ```mermaid
 flowchart TD
   A[Email 1, wait 3 days] --> B{Opened?}
